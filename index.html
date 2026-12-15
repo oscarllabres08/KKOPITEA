@@ -141,6 +141,129 @@
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal,.reveal-left,.reveal-right{opacity:1;transform:none}}
     @media(max-width:760px){.hero-visual img{aspect-ratio:1.15}.flavor-strip{gap:7px}.flavor-strip span{font-size:11px;padding:8px 12px}}
 
+
+    /* Professional responsive refinement */
+    :root{--orange:#f47716;--orange-deep:#df650d;--brown:#4b2c1b;--ink:#261b15;--cream:#fff8f1;--muted:#78695e;--line:#efe3d8}
+    html{scroll-padding-top:78px} body{overflow-x:hidden;padding-bottom:0}
+    .wrap{width:min(1080px,calc(100% - 40px))}
+    .topline{font-size:11px;padding:8px 12px}.nav{height:66px}.brand{font-size:23px}
+    .links{gap:25px}.links a{transition:color .2s ease}.links a:not(.nav-cta):hover{color:var(--orange)}
+    .nav-cta,.btn{min-height:44px}section{padding:68px 0}
+    .hero-grid{min-height:490px;padding-top:42px;padding-bottom:46px;gap:34px}
+    h1{font-size:clamp(42px,5.2vw,64px);line-height:1.01;letter-spacing:-2.5px}
+    .hero p{font-size:15px;line-height:1.7;max-width:430px}.hero-visual img{aspect-ratio:1.2;object-fit:cover}
+    .section-head{margin-bottom:30px}.section-head h2{font-size:clamp(29px,3.5vw,40px)}
+    .about-grid{gap:44px}.about-photo img{height:360px}.about-copy h2{font-size:clamp(30px,3.6vw,40px)}
+    .about-copy p{font-size:14px;line-height:1.7}
+    .product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+    .product-card{border-radius:17px}.product-card img{height:190px}
+    .product-info{padding:16px}.product-info h3{font-size:19px}.product-info p{font-size:12px;line-height:1.55}
+    .flavor-strip{margin-top:20px}.cta-band{padding:34px 0}
+    .cta-inner h2{font-size:clamp(24px,3vw,32px)}.contact-card,.fb-card{padding:24px}
+    .contact-grid{gap:18px}footer{padding:20px 0}.reveal,.reveal-left,.reveal-right{will-change:opacity,transform}
+    a:focus-visible,button:focus-visible{outline:3px solid #ffb36d;outline-offset:3px}
+    img{background:#f7eee6}.bottom-dock{display:none}
+    @media(max-width:760px){
+      body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+      .wrap{width:calc(100% - 30px);max-width:560px}
+      .topline{font-size:9px;letter-spacing:.07em;padding:7px 8px}
+      .nav{height:60px}.brand{font-size:21px}.links{top:60px}
+      .hero-grid{grid-template-columns:1fr;min-height:0;padding:36px 0 44px;gap:25px}
+      h1{font-size:clamp(39px,10.5vw,52px);letter-spacing:-2px;margin:13px 0}
+      .hero p{font-size:14px;line-height:1.65;margin-bottom:18px}.hero-actions{gap:10px}
+      .btn{padding:11px 16px;font-size:13px}.hero-note{margin-top:20px;font-size:11px}
+      .hero-visual{margin:0 5px 8px}.hero-visual img{aspect-ratio:1.42;border-radius:18px}
+      .stamp{right:-5px;bottom:-15px;padding:10px 13px;font-size:10px}.stamp strong{font-size:16px}
+      section{padding:48px 0}.section-head{margin-bottom:23px}
+      .section-head h2{font-size:29px;letter-spacing:-1px;margin:9px 0}
+      .section-head p{font-size:13px;line-height:1.6}
+      .about-grid{grid-template-columns:1fr;gap:22px}.about-photo img{height:245px;border-radius:17px}
+      .about-copy h2{font-size:31px;line-height:1.08}
+      .about-copy p{font-size:13px;line-height:1.65;margin:10px 0}
+      .values{gap:7px;margin-top:16px}.pill{padding:8px 10px;font-size:10px}
+      .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+      .product-card{display:flex;flex-direction:column;border-radius:15px}
+      .product-card img{height:auto;aspect-ratio:1.05;width:100%;object-fit:cover}
+      .product-info{padding:12px}.product-info small{font-size:9px;letter-spacing:.08em}
+      .product-info h3{font-size:16px;line-height:1.15;margin:6px 0}
+      .product-info p{font-size:11px;line-height:1.45}
+      .flavor-strip{gap:6px;margin-top:15px}.flavor-strip span{font-size:10px;padding:7px 10px}
+      .menu-note{font-size:11px;line-height:1.5;margin-top:15px}
+      .cta-band{padding:27px 0}.cta-inner{gap:15px}
+      .cta-inner h2{font-size:24px;line-height:1.12}.cta-inner p{font-size:12px}
+      .contact-grid{grid-template-columns:1fr;gap:12px}
+      .contact-card,.fb-card{padding:19px;border-radius:16px}
+      .contact-card h3{font-size:20px;margin-bottom:12px}
+      .contact-row{font-size:12px;gap:10px;margin:13px 0}
+      .contact-icon{width:34px;height:34px;flex-basis:34px}
+      .fb-card{min-height:205px}.fb-card h3{font-size:25px}.fb-card p{font-size:13px}
+      .footer-inner{gap:9px;font-size:10px}
+      .bottom-dock{position:fixed;z-index:50;left:10px;right:10px;bottom:calc(9px + env(safe-area-inset-bottom));
+        display:grid;grid-template-columns:repeat(4,1fr);align-items:center;min-height:62px;padding:6px 7px;
+        background:rgba(255,253,250,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+        border:1px solid rgba(116,77,48,.13);border-radius:19px;box-shadow:0 10px 35px rgba(48,29,18,.18)}
+      .dock-link{min-width:0;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+        color:#806e61;font-size:9px;font-weight:700;letter-spacing:.01em;border-radius:13px;
+        transition:background .2s,color .2s,transform .2s}
+      .dock-link svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
+      .dock-link.active{color:var(--orange-deep);background:#fff0e3}
+      .dock-link:active{transform:scale(.94)}
+      .dock-link.message{color:#fff;background:var(--orange);box-shadow:0 5px 13px #f4771638}
+      .dock-link.message svg{stroke:#fff}
+    }
+    @media(min-width:761px) and (max-width:980px){
+      .wrap{width:calc(100% - 48px)}.hero-grid{min-height:450px}.about-grid{gap:28px}.product-card img{height:165px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+      .reveal,.reveal-left,.reveal-right{opacity:1;transform:none}
+    }
+
+
+    /* Grand opening feature */
+    .opening{padding:54px 0;background:linear-gradient(135deg,#fff5e9 0%,#fff 52%,#ffe4ca 100%);overflow:hidden}
+    .opening-shell{display:grid;grid-template-columns:.92fr 1.08fr;gap:30px;align-items:center}
+    .opening-copy{position:relative}
+    .opening-kicker{display:inline-flex;align-items:center;gap:8px;padding:7px 11px;border-radius:99px;background:#fff0e2;color:#c95b0a;font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+    .opening-copy h2{font-size:clamp(34px,4.4vw,52px);line-height:.98;letter-spacing:-2px;color:var(--brown);margin:15px 0 12px}
+    .opening-copy h2 em{font-style:normal;color:var(--orange)}
+    .opening-lead{font-size:14px;line-height:1.65;color:var(--muted);max-width:420px;margin:0 0 20px}
+    .opening-details{display:grid;gap:10px;margin:19px 0 22px}
+    .opening-detail{display:flex;align-items:center;gap:11px;color:var(--brown);font-size:13px;font-weight:700}
+    .opening-detail-icon{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;background:#fff;border:1px solid #f2dfce;border-radius:11px;color:var(--orange);font-size:16px}
+    .opening-promo{display:inline-flex;align-items:center;gap:10px;padding:11px 14px;background:var(--brown);color:#fff;border-radius:13px;font-size:12px;line-height:1.35}
+    .opening-promo strong{font:800 21px Outfit;color:#ffc18c;white-space:nowrap}
+    .opening-gallery{display:grid;grid-template-columns:.78fr 1fr;gap:12px;align-items:center}
+    .opening-gallery figure{margin:0;position:relative;overflow:hidden;border-radius:18px;background:#f5dfcc;box-shadow:0 18px 42px #4b2c1b20}
+    .opening-gallery figure:first-child{transform:translateY(18px) rotate(-2deg)}
+    .opening-gallery figure:last-child{transform:rotate(2deg)}
+    .opening-gallery img{width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+    .opening-gallery figure:first-child img{aspect-ratio:3/4}
+    .opening-gallery figure:last-child img{aspect-ratio:3/4}
+    .opening-gallery figure:hover img{transform:scale(1.045)}
+    .opening-caption{font-size:10px;color:#947d6c;text-align:center;margin-top:22px}
+    .opening-countdown{display:flex;gap:7px;margin-top:19px}
+    .count-box{min-width:54px;padding:8px 9px;background:#fff;border:1px solid #f1dfcf;border-radius:11px;text-align:center}
+    .count-box b{display:block;font:800 19px Outfit;color:var(--brown);font-variant-numeric:tabular-nums}
+    .count-box span{display:block;color:#927c6b;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+    @media(max-width:760px){
+      .opening{padding:40px 0 44px}
+      .opening-shell{grid-template-columns:1fr;gap:22px}
+      .opening-copy h2{font-size:39px;margin:12px 0}
+      .opening-lead{font-size:13px;margin-bottom:14px}
+      .opening-details{gap:8px;margin:14px 0 16px}
+      .opening-detail{font-size:12px}
+      .opening-gallery{gap:10px;padding:0 5px}
+      .opening-gallery figure{border-radius:14px}
+      .opening-gallery figure:first-child{transform:translateY(10px) rotate(-1.5deg)}
+      .opening-gallery figure:last-child{transform:rotate(1.5deg)}
+      .opening-countdown{margin-top:14px}
+      .count-box{min-width:49px;padding:7px}
+      .count-box b{font-size:17px}
+      .opening-caption{margin-top:14px}
+    }
+    @media(prefers-reduced-motion:reduce){.opening-gallery img{transition:none}}
+
   </style>
 </head>
 <body>
@@ -172,6 +295,36 @@
         <div class="hero-visual">
           <img src="assets/hero-drinks.jpg" alt="Iced coffee and milk tea drinks with tapioca pearls">
           <div class="stamp"><strong>KKPT.</strong> Sip. Smile. Repeat.</div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="opening reveal" id="grand-opening" aria-labelledby="opening-title">
+      <div class="wrap opening-shell">
+        <div class="opening-copy reveal-left">
+          <span class="opening-kicker">✦ You're invited · December 20</span>
+          <h2 id="opening-title">Our <em>Grand</em><br>Opening!</h2>
+          <p class="opening-lead">A new neighborhood stop for coffee, waffles, tea, and feel-good moments is opening its doors. Celebrate with us at KKŌPĪ.Tea!</p>
+          <div class="opening-details">
+            <div class="opening-detail"><span class="opening-detail-icon">◷</span><span>December 20, 2026 · 10:00 AM</span></div>
+            <div class="opening-detail"><span class="opening-detail-icon">⌖</span><span>Zone 2, San Antonio, Pili, Camarines Sur</span></div>
+          </div>
+          <div class="opening-promo"><strong>₱1</strong><span><b>PISO DRINK PROMO</b><br>For the first 50 customers</span></div>
+          <div class="opening-countdown" aria-label="Countdown to grand opening">
+            <div class="count-box"><b id="open-days">--</b><span>Days</span></div>
+            <div class="count-box"><b id="open-hours">--</b><span>Hours</span></div>
+            <div class="count-box"><b id="open-minutes">--</b><span>Minutes</span></div>
+            <div class="count-box"><b id="open-seconds">--</b><span>Seconds</span></div>
+          </div>
+          <p class="opening-caption">Mark your calendar. We can't wait to see you!</p>
+        </div>
+        <div class="reveal-right">
+          <div class="opening-gallery">
+            <figure><img src="assets/grand-opening-storefront.jpg" alt="KKŌPĪ.Tea grand opening announcement featuring the shop storefront"></figure>
+            <figure><img src="assets/grand-opening-promo.jpg" alt="KKŌPĪ.Tea grand opening poster with featured drinks and piso promo"></figure>
+          </div>
+          <p class="opening-caption">Coffee · Waffle · Tea</p>
         </div>
       </div>
     </section>
@@ -250,7 +403,53 @@
   </main>
 
   <footer><div class="wrap footer-inner"><div class="footer-brand">KKŌPĪ<span>.Tea</span></div><div>© <span id="year"></span> KKŌPĪ.Tea. Coffee, Tea & Everything in Between.</div><a href="#home">Back to top ↑</a></div></footer>
+
+  <nav class="bottom-dock" aria-label="Quick navigation">
+    <a class="dock-link active" href="#home" data-section="home" aria-label="Home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span>
+    </a>
+    <a class="dock-link" href="#products" data-section="products" aria-label="Menu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16M4 10h16M4 16h10M4 21h10"/></svg><span>Menu</span>
+    </a>
+    <a class="dock-link" href="#contact" data-section="contact" aria-label="Contact">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 3 1.3-5A7.5 7.5 0 1 1 20 10.5Z"/><path d="M8 10h8M8 13h5"/></svg><span>Contact</span>
+    </a>
+    <a class="dock-link message" href="https://m.me/61594168570544" target="_blank" rel="noopener" aria-label="Send us a Messenger message">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.8 8.4 9.5 9.5 0 0 1-3.8-.8L3 21l1.6-4.8a8 8 0 0 1-1.4-4.7A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"/><path d="m7.5 14 3.2-3.4 2.5 2 3.3-3.4"/></svg><span>Message</span>
+    </a>
+  </nav>
+
   <script>
+
+    // Grand opening countdown: December 20, 2026 at 10:00 AM Philippine time.
+    const openingDate = new Date('2026-12-20T10:00:00+08:00').getTime();
+    const updateOpeningCountdown = () => {
+      const remaining = openingDate - Date.now();
+      const fields = {
+        days: document.getElementById('open-days'),
+        hours: document.getElementById('open-hours'),
+        minutes: document.getElementById('open-minutes'),
+        seconds: document.getElementById('open-seconds')
+      };
+      if (remaining <= 0) {
+        if (fields.days) fields.days.textContent = '00';
+        if (fields.hours) fields.hours.textContent = '00';
+        if (fields.minutes) fields.minutes.textContent = '00';
+        if (fields.seconds) fields.seconds.textContent = '00';
+        return;
+      }
+      const days = Math.floor(remaining / 86400000);
+      const hours = Math.floor((remaining % 86400000) / 3600000);
+      const minutes = Math.floor((remaining % 3600000) / 60000);
+      const seconds = Math.floor((remaining % 60000) / 1000);
+      if (fields.days) fields.days.textContent = String(days).padStart(2,'0');
+      if (fields.hours) fields.hours.textContent = String(hours).padStart(2,'0');
+      if (fields.minutes) fields.minutes.textContent = String(minutes).padStart(2,'0');
+      if (fields.seconds) fields.seconds.textContent = String(seconds).padStart(2,'0');
+    };
+    updateOpeningCountdown();
+    setInterval(updateOpeningCountdown, 1000);
+
     const menuButton=document.querySelector('.menu-btn');
     const nav=document.querySelector('.links');
     menuButton.addEventListener('click',()=>{const open=nav.classList.toggle('open');menuButton.setAttribute('aria-expanded',String(open));menuButton.textContent=open?'×':'☰';});
@@ -278,6 +477,27 @@
     const updateHeader = () => header.classList.toggle('scrolled', window.scrollY > 24);
     updateHeader();
     window.addEventListener('scroll', updateHeader, { passive: true });
+
+    // Update the active destination as the visitor scrolls.
+    const dockLinks = [...document.querySelectorAll('.dock-link[data-section]')];
+    const trackedSections = ['home','about','products','contact']
+      .map(id => document.getElementById(id)).filter(Boolean);
+    if ('IntersectionObserver' in window && dockLinks.length) {
+      const sectionObserver = new IntersectionObserver(entries => {
+        const visible = entries.filter(entry => entry.isIntersecting)
+          .sort((a,b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (!visible) return;
+        const activeId = visible.target.id === 'about' ? 'home' : visible.target.id;
+        dockLinks.forEach(link => {
+          const active = link.dataset.section === activeId;
+          link.classList.toggle('active', active);
+          if (active) link.setAttribute('aria-current','location');
+          else link.removeAttribute('aria-current');
+        });
+      }, { rootMargin: '-25% 0px -55% 0px', threshold: [0, .15, .35, .6] });
+      trackedSections.forEach(section => sectionObserver.observe(section));
+    }
+
   </script>
 </body>
 </html>
