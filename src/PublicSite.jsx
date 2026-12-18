@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import './style.css';
+import { BEVERAGE_TYPES, FOOD_TYPES, typeCover } from './catalog.js';
 
 const FACEBOOK_PAGE = 'https://www.facebook.com/profile.php?id=61594168570544';
 
@@ -112,7 +113,7 @@ export default function App() {
 <a className="brand" href="#home">KKŌPĪ<span>.Tea</span></a>
 <button aria-expanded="false" aria-label="Toggle navigation" className="menu-btn">☰</button>
 <nav aria-label="Main navigation" className="links">
-<a href="#home">Home</a><a href="#about">About</a><a href="#products">Products</a><a href="#contact">Contact</a>
+<a href="#home">Home</a><a href="#about">About</a><a href="#products">Products</a><a href="/menu">Menu</a><a href="#contact">Contact</a>
 <a className="nav-cta" href="https://www.facebook.com/profile.php?id=61594168570544" rel="noopener" target="_blank">Message us ↗</a>
 </nav>
 </div>
@@ -186,26 +187,17 @@ export default function App() {
 <div className="section-head reveal">
 <span className="eyebrow">Find your favorite</span>
 <h2>A sip for every mood.</h2>
-<p>From creamy chocolate blends to refreshing tea drinks, there's always something worth coming back for.</p>
+<p>Choose a subcategory, like Iced Latte or Bubble Tea, or open the full menu.</p>
 </div>
-<div className="product-grid">
-<article className="product-card">
-<img alt="Chocolate milk tea drink" src="/assets/product-chocolate.jpg" />
-<div className="product-info"><small>Rich &amp; satisfying</small><h3>Chocolate Cravings</h3><p>For the days when you want something smooth, creamy, and chocolatey.</p></div>
-</article>
-<article className="product-card">
-<img alt="Iced coffee drink" src="/assets/product-coffee.jpg" />
-<div className="product-info"><small>Your daily pick-me-up</small><h3>Coffee Favorites</h3><p>Enjoy a coffee moment, whether you're starting your day or taking a break.</p></div>
-</article>
-<article className="product-card">
-<img alt="Milk tea drink with tapioca pearls" src="/assets/product-milk-tea.jpg" />
-<div className="product-info"><small>Cool &amp; refreshing</small><h3>Tea &amp; More</h3><p>Colorful, refreshing sips for when you're in the mood for something different.</p></div>
-</article>
+<div className="type-grid">
+{[...BEVERAGE_TYPES, ...FOOD_TYPES].map(name => (
+  <a className="type-card" href={`/menu?sub=${encodeURIComponent(name)}`} key={name}>
+    {typeCover(name) ? <img alt="" src={typeCover(name)} /> : <span className="type-fallback" />}
+    <strong>{name}</strong>
+  </a>
+))}
 </div>
-<div aria-label="More drink inspirations" className="flavor-strip">
-<span>Fruit Tea</span><span>Matcha</span><span>Milk Tea</span><span>Chocolate</span><span>Coffee</span>
-</div>
-<p className="menu-note">For the latest flavors, availability, and prices, send us a message on Facebook.</p>
+<div className="show-all"><a className="btn" href="/menu">Show all products</a></div>
 </div>
 </section>
 <section className="cta-band">
@@ -244,7 +236,7 @@ export default function App() {
 <a aria-label="Home" className="dock-link active" data-section="home" href="#home">
 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path></svg><span>Home</span>
 </a>
-<a aria-label="Menu" className="dock-link" data-section="products" href="#products">
+<a aria-label="Menu" className="dock-link" href="/menu">
 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16M4 10h16M4 16h10M4 21h10"></path></svg><span>Menu</span>
 </a>
 <a aria-label="Contact" className="dock-link" data-section="contact" href="#contact">
