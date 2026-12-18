@@ -1,30 +1,15 @@
 import { useEffect } from 'react';
 import './style.css';
 import { BEVERAGE_TYPES, FOOD_TYPES, typeCover } from './catalog.js';
+import FabStack from './FabStack.jsx';
 
 const FACEBOOK_PAGE = 'https://www.facebook.com/profile.php?id=61594168570544';
 
 export default function App() {
   useEffect(() => {
-    const menuButton = document.querySelector('.menu-btn');
-    const nav = document.querySelector('.links');
     const header = document.querySelector('header');
     const year = document.getElementById('year');
     if (year) year.textContent = new Date().getFullYear();
-
-    const onMenuClick = () => {
-      const open = nav?.classList.toggle('open');
-      menuButton?.setAttribute('aria-expanded', String(open));
-      if (menuButton) menuButton.textContent = open ? '×' : '☰';
-    };
-    menuButton?.addEventListener('click', onMenuClick);
-    const navLinks = nav ? [...nav.querySelectorAll('a')] : [];
-    const closeMenu = () => {
-      nav?.classList.remove('open');
-      menuButton?.setAttribute('aria-expanded', 'false');
-      if (menuButton) menuButton.textContent = '☰';
-    };
-    navLinks.forEach(link => link.addEventListener('click', closeMenu));
 
     // Grand opening countdown: December 20, 2026 at 10:00 AM Philippine time.
     const openingDate = new Date('2026-12-20T10:00:00+08:00').getTime();
@@ -69,37 +54,36 @@ export default function App() {
       revealTargets.forEach(element => element.classList.add('is-visible'));
     }
 
-    const updateHeader = () => header?.classList.toggle('scrolled', window.scrollY > 24);
-    updateHeader();
-    window.addEventListener('scroll', updateHeader, { passive: true });
-
     const dockLinks = [...document.querySelectorAll('.dock-link[data-section]')];
     const trackedSections = ['home', 'about', 'products', 'contact']
       .map(id => document.getElementById(id)).filter(Boolean);
-    let sectionObserver;
-    if ('IntersectionObserver' in window && dockLinks.length) {
-      sectionObserver = new IntersectionObserver(entries => {
-        const visible = entries.filter(entry => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (!visible) return;
-        const activeId = visible.target.id === 'about' ? 'home' : visible.target.id;
-        dockLinks.forEach(link => {
-          const active = link.dataset.section === activeId;
-          link.classList.toggle('active', active);
-          if (active) link.setAttribute('aria-current', 'location');
-          else link.removeAttribute('aria-current');
-        });
-      }, { rootMargin: '-25% 0px -55% 0px', threshold: [0, .15, .35, .6] });
-      trackedSections.forEach(section => sectionObserver.observe(section));
-    }
+    const updateDock = () => {
+      const marker = window.scrollY + Math.min(160, window.innerHeight * 0.32);
+      let current = trackedSections[0]?.id || 'home';
+      trackedSections.forEach(section => {
+        const top = section.getBoundingClientRect().top + window.scrollY;
+        if (top <= marker) current = section.id;
+      });
+      dockLinks.forEach(link => {
+        const active = link.dataset.section === current;
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    const onScroll = () => {
+      header?.classList.toggle('scrolled', window.scrollY > 24);
+      updateDock();
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('hashchange', updateDock);
 
     return () => {
-      menuButton?.removeEventListener('click', onMenuClick);
-      navLinks.forEach(link => link.removeEventListener('click', closeMenu));
       window.clearInterval(countdownTimer);
-      window.removeEventListener('scroll', updateHeader);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('hashchange', updateDock);
       revealObserver?.disconnect();
-      sectionObserver?.disconnect();
     };
   }, []);
 
@@ -111,11 +95,6 @@ export default function App() {
 <header>
 <div className="wrap nav">
 <a className="brand" href="#home">KKŌPĪ<span>.Tea</span></a>
-<button aria-expanded="false" aria-label="Toggle navigation" className="menu-btn">☰</button>
-<nav aria-label="Main navigation" className="links">
-<a href="#home">Home</a><a href="#about">About</a><a href="#products">Products</a><a href="/menu">Menu</a><a href="#contact">Contact</a>
-<a className="nav-cta" href="https://www.facebook.com/profile.php?id=61594168570544" rel="noopener" target="_blank">Message us ↗</a>
-</nav>
 </div>
 </header>
 
@@ -232,20 +211,23 @@ export default function App() {
 <footer><div className="wrap footer-inner"><div className="footer-brand">KKŌPĪ<span>.Tea</span></div><div>© <span id="year"></span> KKŌPĪ.Tea. Coffee, Tea &amp; Everything in Between.</div><a href="#home">Back to top ↑</a></div></footer>
 
 
+<FabStack/>
+<div className="dock-wrap">
 <nav aria-label="Quick navigation" className="bottom-dock">
 <a aria-label="Home" className="dock-link active" data-section="home" href="#home">
 <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path></svg><span>Home</span>
 </a>
-<a aria-label="Menu" className="dock-link" href="/menu">
-<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16M4 10h16M4 16h10M4 21h10"></path></svg><span>Menu</span>
+<a aria-label="Product" className="dock-link" data-section="products" href="#products">
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 8h9v5.5A3.5 3.5 0 0 1 12.5 17h-2A3.5 3.5 0 0 1 7 13.5V8z"/><path d="M16 9.2h1.6a2.2 2.2 0 0 1 0 4.4H16"/><path d="M9 4.5v2.2M12 4.5v2.2M15 4.5v2.2"/></svg><span>Product</span>
 </a>
 <a aria-label="Contact" className="dock-link" data-section="contact" href="#contact">
-<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 3 1.3-5A7.5 7.5 0 1 1 20 10.5Z"></path><path d="M8 10h8M8 13h5"></path></svg><span>Contact</span>
+<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s6.5-5.4 6.5-10.2a6.5 6.5 0 1 0-13 0C5.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.2"/></svg><span>Contact</span>
 </a>
-<a aria-label="Send us a Messenger message" className="dock-link message" href="https://m.me/61594168570544" rel="noopener" target="_blank">
-<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-8.8 8.4 9.5 9.5 0 0 1-3.8-.8L3 21l1.6-4.8a8 8 0 0 1-1.4-4.7A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"></path><path d="m7.5 14 3.2-3.4 2.5 2 3.3-3.4"></path></svg><span>Message</span>
+<a aria-label="About" className="dock-link" data-section="about" href="#about">
+<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 11v5.2M12 8h.01"/></svg><span>About</span>
 </a>
 </nav>
+</div>
     </>
   );
 }

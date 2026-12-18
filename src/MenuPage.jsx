@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import './style.css';
 import { BEVERAGE_TYPES, CUP_SIZES, FOOD_TYPES, loadMenu, money, productPhoto, sameSize, subcategoryTemps } from './catalog.js';
-
-const FACEBOOK_PAGE = 'https://www.facebook.com/profile.php?id=61594168570544';
+import FabStack from './FabStack.jsx';
 
 function readFilters(){
   const params = new URLSearchParams(window.location.search);
@@ -53,8 +52,6 @@ export default function MenuPage(){
   const [filters, setFilters] = useState(readFilters);
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState('loading');
-  const [navOpen, setNavOpen] = useState(false);
-
   useEffect(()=>{
     let ignore = false;
     loadMenu().then(result=>{
@@ -128,15 +125,6 @@ export default function MenuPage(){
       <header>
         <div className="wrap nav">
           <a className="brand" href="/">KKŌPĪ<span>.Tea</span></a>
-          <button aria-expanded={navOpen} aria-label="Toggle navigation" className="menu-btn" onClick={()=>setNavOpen(open=>!open)}>{navOpen?'×':'☰'}</button>
-          <nav aria-label="Main navigation" className={`links${navOpen?' open':''}`}>
-            <a href="/">Home</a>
-            <a href="/#about">About</a>
-            <a href="/#products">Products</a>
-            <a href="/menu" aria-current="page">Menu</a>
-            <a href="/#contact">Contact</a>
-            <a className="nav-cta" href={FACEBOOK_PAGE} rel="noopener" target="_blank">Message us ↗</a>
-          </nav>
         </div>
       </header>
       <main className="menu-page">
@@ -206,20 +194,23 @@ export default function MenuPage(){
         </section>
       </main>
       <footer><div className="wrap footer-inner"><div className="footer-brand">KKŌPĪ<span>.Tea</span></div><div>© {new Date().getFullYear()} KKŌPĪ.Tea. Coffee, Tea &amp; Everything in Between.</div><a href="/">Back to home ↑</a></div></footer>
-      <nav aria-label="Quick navigation" className="bottom-dock">
-        <a aria-label="Home" className="dock-link" href="/">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path></svg><span>Home</span>
-        </a>
-        <a aria-label="Menu" className="dock-link active" href="/menu" aria-current="page">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16M4 10h16M4 16h10M4 21h10"></path></svg><span>Menu</span>
-        </a>
-        <a aria-label="Contact" className="dock-link" href="/#contact">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 10.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 3 1.3-5A7.5 7.5 0 1 1 20 10.5Z"></path><path d="M8 10h8M8 13h5"></path></svg><span>Contact</span>
-        </a>
-        <a aria-label="Send us a Messenger message" className="dock-link message" href="https://m.me/61594168570544" rel="noopener" target="_blank">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-8.8 8.4 9.5 9.5 0 0 1-3.8-.8L3 21l1.6-4.8a8 8 0 0 1-1.4-4.7A8.4 8.4 0 0 1 12 3a8.4 8.4 0 0 1 9 8.5Z"></path><path d="m7.5 14 3.2-3.4 2.5 2 3.3-3.4"></path></svg><span>Message</span>
-        </a>
-      </nav>
+      <FabStack/>
+      <div className="dock-wrap">
+        <nav aria-label="Quick navigation" className="bottom-dock">
+          <a aria-label="Home" className="dock-link" href="/">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path></svg><span>Home</span>
+          </a>
+          <a aria-label="Product" className="dock-link active" href="/#products" aria-current="page">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 8h9v5.5A3.5 3.5 0 0 1 12.5 17h-2A3.5 3.5 0 0 1 7 13.5V8z"/><path d="M16 9.2h1.6a2.2 2.2 0 0 1 0 4.4H16"/><path d="M9 4.5v2.2M12 4.5v2.2M15 4.5v2.2"/></svg><span>Product</span>
+          </a>
+          <a aria-label="Contact" className="dock-link" href="/#contact">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 21s6.5-5.4 6.5-10.2a6.5 6.5 0 1 0-13 0C5.5 15.6 12 21 12 21z"/><circle cx="12" cy="10.6" r="2.2"/></svg><span>Contact</span>
+          </a>
+          <a aria-label="About" className="dock-link" href="/#about">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M12 11v5.2M12 8h.01"/></svg><span>About</span>
+          </a>
+        </nav>
+      </div>
     </>
   );
 }
