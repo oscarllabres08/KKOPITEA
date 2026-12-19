@@ -444,15 +444,15 @@ button.top-avatar { border: 0; padding: 0; cursor: pointer; border-radius: 50%; 
 .analytics-metrics .metric-compact:hover { transform: none; }
 .analytics-metrics .metric-icon { width: 28px; height: 28px; margin: 0; border-radius: 8px; flex: 0 0 auto; }
 .analytics-metrics .metric-copy { min-width: 0; }
-.analytics-metrics .metric-copy span { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--a-muted); }
+.analytics-metrics .metric-copy span { display: block; font-size: 11px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--a-muted); }
 .analytics-metrics .metric-copy strong {
   display: block;
   margin: 1px 0 0;
-  font: 800 16px/1.15 Manrope, sans-serif;
-  letter-spacing: -0.4px;
+  font: 600 16px/1.15 'DM Sans', sans-serif;
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
-.chart-legend { display: flex; gap: 14px; align-items: center; font-size: 12px; font-weight: 700; color: var(--a-muted); padding-top: 4px; white-space: nowrap; }
+.chart-legend { display: flex; gap: 14px; align-items: center; font-size: 12px; font-weight: 500; color: var(--a-muted); padding-top: 4px; white-space: nowrap; }
 .chart-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .chart-legend i { width: 10px; height: 10px; border-radius: 3px; display: block; }
 .chart-legend i.gross { background: #e06a22; }
@@ -512,7 +512,7 @@ button.top-avatar { border: 0; padding: 0; cursor: pointer; border-radius: 50%; 
 .analytics-bar.expense { background: linear-gradient(180deg, #8eb4dc, #3d6ea3); }
 .analytics-chart.month .analytics-bar,
 .analytics-chart.today .analytics-bar { width: 8px; }
-.analytics-col small { font-size: 11px; font-weight: 700; color: var(--a-muted); line-height: 1; }
+.analytics-col small { font-size: 11px; font-weight: 500; color: var(--a-muted); line-height: 1; }
 .analytics-col.active small { color: var(--a-text); }
 .analytics-chart.month .analytics-col small { font-size: 10px; }
 .analytics-detail {
@@ -530,7 +530,7 @@ button.top-avatar { border: 0; padding: 0; cursor: pointer; border-radius: 50%; 
 .analytics-detail b { color: var(--a-text); font-weight: 600; }
 .service-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
 .service-card { background: var(--a-surface); border: 1px solid var(--a-border); border-radius: 16px; padding: 14px 16px; box-shadow: var(--a-shadow); display: grid; gap: 2px; }
-.service-card span { font-size: 12px; color: var(--a-muted); font-weight: 600; }
+.service-card span { font-size: 12px; color: var(--a-muted); font-weight: 500; }
 .service-card strong { font: 600 22px/1.1 'DM Sans', sans-serif; letter-spacing: -0.03em; color: var(--a-text); }
 .service-card small { font-size: 13px; color: var(--a-muted); font-weight: 500; }
 
@@ -2576,6 +2576,61 @@ button.status-pill { border: 0; cursor: pointer; font-family: inherit; }
 .sales-day.selected { background: var(--a-green); border-color: var(--a-green); color: #fff; }
 :root[data-admin-theme='dark'] .sales-day.selected { color: #173126; }
 .sales-day-label { flex: 0 0 auto; margin: 0; color: var(--a-text); font: 600 13px/1.2 'DM Sans', sans-serif; white-space: nowrap; }
+.best-seller-panel { margin-bottom: 14px; }
+.best-seller-panel .panel-head > svg { color: var(--a-orange); flex: 0 0 auto; margin-top: 2px; }
+.best-seller-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.best-seller-row {
+  display: grid;
+  grid-template-columns: 28px 44px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid var(--a-border);
+  border-radius: 14px;
+  background: var(--a-surface-2);
+}
+.best-seller-row.lead { background: var(--a-orange-soft); border-color: transparent; }
+.best-seller-rank {
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--a-surface);
+  color: var(--a-muted);
+  font: 600 13px/1 'DM Sans', sans-serif;
+}
+.best-seller-row.lead .best-seller-rank { background: var(--a-orange); color: #fff; }
+.best-seller-photo {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: var(--a-surface);
+  color: var(--a-muted);
+}
+.best-seller-photo img { width: 100%; height: 100%; object-fit: cover; }
+.best-seller-copy { min-width: 0; display: grid; gap: 3px; }
+.best-seller-copy b,
+.best-seller-copy small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.best-seller-copy b { font-size: 14px; font-weight: 500; }
+.best-seller-copy small { color: var(--a-muted); font-size: 12px; }
+.best-seller-copy i {
+  display: block;
+  height: 6px;
+  margin-top: 3px;
+  border-radius: 999px;
+  background: var(--a-orange);
+  transition: width .35s ease;
+}
+.best-seller-qty { text-align: right; }
+.best-seller-qty strong,
+.best-seller-qty small { display: block; }
+.best-seller-qty strong { font: 600 18px/1 'DM Sans', sans-serif; letter-spacing: -0.02em; }
+.best-seller-qty small { margin-top: 3px; color: var(--a-muted); font-size: 11px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; }
+:root[data-admin-theme='dark'] .best-seller-row.lead .best-seller-rank { color: #2a1206; }
 .expense-day-input {
   position: absolute;
   width: 1px;
@@ -2710,7 +2765,10 @@ button.status-pill { border: 0; cursor: pointer; font-family: inherit; }
 .admin-shell .inv-cats button,
 .admin-shell .expense-periods button,
 .admin-shell .type-menu-btn,
-.admin-shell .type-menu-list button { font-size: 14px; font-weight: 600; }
+.admin-shell .type-menu-list button { font-size: 14px; font-weight: 500; }
+.admin-shell .analytics-metrics .metric-copy span { font-weight: 500; }
+.admin-shell .analytics-metrics .metric-copy strong { font-size: 16px; font-weight: 600; letter-spacing: -0.02em; }
+.admin-shell .sales-filters .period-pills button { font-size: 13px; font-weight: 500; }
 .admin-shell .metric-card > span,
 .admin-shell .dash-copy > span,
 .admin-shell .dash-note,

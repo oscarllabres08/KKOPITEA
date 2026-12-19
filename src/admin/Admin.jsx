@@ -8,7 +8,7 @@ import {
   TrendingUp, CircleDollarSign, ClipboardList, Users, CreditCard,
   ArrowUpRight, Check, Eye, EyeOff, CalendarDays,
   Trash2, Pencil, LockKeyhole, Mail, LoaderCircle, ShoppingBag,
-  ChartPie, Wallet, ImagePlus, ChevronUp, ChevronDown
+  ChartPie, Wallet, ImagePlus, ChevronUp, ChevronDown, Trophy
 } from 'lucide-react';
 import './admin.css';
 
@@ -160,12 +160,56 @@ function barHeight(value, max){
   if (!value || !max) return '0%';
   return `${Math.max(6, Math.round(value / max * 100))}%`;
 }
-function SalesAnalytics({orders, expenses}){
+async function loadOrderItems(orderIds){
+  const rows = [];
+  for (let i = 0; i < orderIds.length; i += 80) {
+    const chunk = orderIds.slice(i, i + 80);
+    let from = 0;
+    while (true) {
+      const { data, error } = await supabase.from('order_items').select('order_id, product_id, product_name, quantity, line_total').in('order_id', chunk).range(from, from + 999);
+      if (error) throw error;
+      rows.push(...(data || []));
+      if (!data || data.length < 1000) break;
+      from += 1000;
+    }
+  }
+  return rows;
+}
+function rankBestSellers(items, products){
+  const map = new Map();
+  items.forEach(item => {
+    const key = item.product_id || `name:${item.product_name}`;
+    const current = map.get(key) || {key, productId:item.product_id, name:item.product_name, qty:0, sales:0, orders:new Set()};
+    current.qty += Number(item.quantity || 0);
+    current.sales += Number(item.line_total || 0);
+    if (item.order_id) current.orders.add(item.order_id);
+    if (!current.name && item.product_name) current.name = item.product_name;
+    map.set(key, current);
+  });
+  return [...map.values()]
+    .sort((a, b) => b.qty - a.qty || b.sales - a.sales || String(a.name).localeCompare(String(b.name)))
+    .slice(0, 5)
+    .map(row => {
+      const product = products.find(item => item.id === row.productId);
+      return {
+        key: row.key,
+        name: product?.name || row.name || 'Product',
+        detail: [product?.size_label, product?.temperature, product?.subcategory].filter(Boolean).join(' · '),
+        photo: productPhoto(product),
+        qty: row.qty,
+        sales: row.sales,
+        orders: row.orders.size,
+      };
+    });
+}
+function SalesAnalytics({orders, expenses, products}){
   const [range, setRange] = useState('today');
   const [salesDay, setSalesDay] = useState('');
   const [extraOrders, setExtraOrders] = useState([]);
   const [extraExpenses, setExtraExpenses] = useState([]);
   const [active, setActive] = useState(null);
+  const [bestSellers, setBestSellers] = useState([]);
+  const [bestStatus, setBestStatus] = useState('loading');
   const salesDayRef = useRef(null);
   useEffect(()=>{
     if(!salesDay||!supabase){setExtraOrders([]);setExtraExpenses([]);return}
@@ -186,6 +230,27 @@ function SalesAnalytics({orders, expenses}){
   const orderSource=salesDay?[...new Map([...orders,...extraOrders].map(o=>[o.id,o])).values()]:orders;
   const expenseSource=salesDay?[...new Map([...expenses,...extraExpenses].map(e=>[e.id,e])).values()]:expenses;
   const view = buildAnalytics(range, orderSource, expenseSource, salesDay);
+  const periodOrderKey = view.recent.filter(order => order.status !== 'cancelled').map(order => order.id).sort().join(',');
+  useEffect(()=>{
+    const ids = periodOrderKey ? periodOrderKey.split(',') : [];
+    if (!ids.length || !supabase) {
+      setBestSellers([]);
+      setBestStatus('ready');
+      return;
+    }
+    let ignore = false;
+    setBestStatus('loading');
+    loadOrderItems(ids).then(items => {
+      if (ignore) return;
+      setBestSellers(rankBestSellers(items, products));
+      setBestStatus('ready');
+    }).catch(() => {
+      if (ignore) return;
+      setBestSellers([]);
+      setBestStatus('error');
+    });
+    return () => { ignore = true; };
+  }, [periodOrderKey, products]);
   const chartMode = salesDay ? 'today' : range;
   const max = Math.max(...view.buckets.map(b => Math.max(b.gross, view.showExpenses ? b.expenses : 0)), 0);
   const hasBars = view.buckets.some(b => b.gross > 0 || b.expenses > 0);
@@ -236,6 +301,40 @@ function SalesAnalytics({orders, expenses}){
         </div>
         {featured && <div className="analytics-detail"><b>{featured.detail}</b><span>{featured.tx} transaction{featured.tx===1?'':'s'}</span><span>Gross {money(featured.gross)}</span>{view.showExpenses && <span>Expenses {money(featured.expenses)}</span>}{view.showExpenses && <span>Net {money(featured.gross-featured.expenses)}</span>}</div>}
       </>}
+    </div>
+    <div className="panel best-seller-panel">
+      <div className="panel-head">
+        <div>
+          <h3>Best sellers</h3>
+          <p>Top 5 most ordered products · {view.periodName}</p>
+        </div>
+        <Trophy size={18} aria-hidden="true"/>
+      </div>
+      {bestStatus==='loading'&&<p className="chart-empty">Loading best sellers…</p>}
+      {bestStatus==='error'&&<p className="chart-empty">Best sellers could not be loaded.</p>}
+      {bestStatus==='ready'&&!bestSellers.length&&<p className="chart-empty">No product sales for this {salesDay?'date':'period'}.</p>}
+      {bestStatus==='ready'&&bestSellers.length>0&&(
+        <ol className="best-seller-list">
+          {bestSellers.map((item, index) => {
+            const top = bestSellers[0].qty || 1;
+            return (
+              <li className={`best-seller-row${index===0?' lead':''}`} key={item.key}>
+                <span className="best-seller-rank">{index+1}</span>
+                <span className="best-seller-photo">{item.photo?<img src={item.photo} alt=""/>:<Coffee size={18}/>}</span>
+                <span className="best-seller-copy">
+                  <b>{item.name}</b>
+                  <small>{item.detail || `${item.orders} order${item.orders===1?'':'s'}`}</small>
+                  <i style={{width:`${Math.max(8, Math.round(item.qty / top * 100))}%`}}/>
+                </span>
+                <span className="best-seller-qty">
+                  <strong>{item.qty}</strong>
+                  <small>sold</small>
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
     </div>
     <div className="panel">
       <div className="panel-head"><div><h3>Sales</h3><p>{view.periodName}</p></div></div>
@@ -367,7 +466,7 @@ export default function Admin(){
  {section==='dashboard'&&<><div className="welcome-row"><div><span className="eyebrow">STORE OVERVIEW</span><h2>{hello}, {profile?.full_name?.split(' ')[0]||'there'}</h2><p>Today's sales, menu, and spending in one view.</p></div><button className="primary-btn" onClick={()=>setSection('pos')}><Plus size={17}/> New sale</button></div>{lowStock>0&&<div className="alert warn">{lowStock} product{lowStock===1?' is':'s are'} at or below the low-stock line.</div>}<div className="dash-metrics"><DashCard icon={CreditCard} label="Gross income" value={money(grossIncome)} tone="gross" change={incomeChange}/><DashCard icon={CircleDollarSign} label="Expenses" value={money(dashExpenses)} tone="expense" note="Recorded today"/><DashCard icon={TrendingUp} label="Net income" value={money(netIncome)} tone="net" note="After today's expenses"/><DashCard icon={ShoppingBag} label="Orders today" value={ordersTodayCount} tone="orders" note="Completed sales"/></div><div className="dashboard-grid"><section className="panel sales-panel"><div className="panel-head"><div><h3>This week</h3><p>Completed sales for the last 7 days</p></div><button className="text-btn" onClick={()=>setSection('analytics')}>View analytics <ArrowUpRight size={15}/></button></div><div className="sales-highlight"><div><small>Last 7 days</small><strong>{money(weekTotal)}</strong></div>{weekMax===0?<p className="chart-empty">No completed sales this week.</p>:<div className="week-chart" role="img" aria-label="Sales for the last 7 days">{week.map(d=><div className="week-col" key={d.key} title={money(d.total)}><span className="week-track"><span className="week-bar" style={{height:d.total?`${Math.max(8,Math.round(d.total/weekMax*100))}%`:'0%'}}/></span><small>{d.label}</small></div>)}</div>}</div><div className="table-wrap"><table><thead><tr><th>ORDER</th><th>DATE</th><th>SERVICE</th><th>PAYMENT</th><th className="align-right">TOTAL</th></tr></thead><tbody>{orders.slice(0,5).map(o=><tr key={o.id}><td className="order-no">{o.order_number||('#'+String(o.id).slice(-6))}</td><td className="nowrap">{dateLabel(o.created_at)}</td><td className="nowrap">{o.service_type||'Dine in'}</td><td><span className="status-pill method">{o.payment_method||'Cash'}</span></td><td className="align-right nowrap">{money(o.total)}</td></tr>)}{!orders.length&&<EmptyRow cols="5" text="No sales recorded yet"/>}</tbody></table></div></section><section className="panel quick-panel"><div className="panel-head"><div><h3>Quick actions</h3><p>Common store tasks</p></div></div><div className="quick-actions"><Quick icon={ShoppingCart} title="Start a sale" sub="Open point of sale" onClick={()=>setSection('pos')}/><Quick icon={Package} title="Add a product" sub="Update your menu" onClick={()=>{setProductModal(null);setSection('inventory');setProductModal({})}}/><Quick icon={ReceiptText} title="Record expense" sub="Log store spending" onClick={()=>setExpenseForm(true)}/><Quick icon={ChartPie} title="View reports" sub="Track store performance" onClick={()=>setSection('analytics')}/></div></section></div><div className="panel inventory-snapshot"><div className="panel-head"><div><h3>Menu snapshot</h3><p>Your recently added products</p></div><button className="text-btn" onClick={()=>setSection('inventory')}>Manage inventory <ArrowUpRight size={15}/></button></div><div className="snapshot-list">{products.slice(0,4).map(p=><div className="snapshot-item" key={p.id}><div className="product-thumb">{productPhoto(p)?<img src={productPhoto(p)} alt=""/>:<Coffee size={19}/>}</div><span><b>{p.name}</b><small>{p.subcategory||p.category}</small></span><strong>{money(p.amount)}</strong><span className={`status-pill ${p.is_available?'on':'off'}`}>{p.is_available?'Available':'Hidden'}</span></div>)}{!products.length&&<div className="empty-state">Add your first product to start building your menu.</div>}</div></div></>}
  {section==='inventory'&&<><div className="inv-toolbar"><div className="inv-search-row"><div className="search-box"><Search size={17}/><input aria-label="Search products" placeholder="Search products…" value={search} onChange={e=>setSearch(e.target.value)}/>{search&&<button type="button" className="icon-btn" aria-label="Clear search" onClick={()=>setSearch('')}><X size={15}/></button>}</div><button className="primary-btn inv-add-btn" onClick={()=>setProductModal({})}><Plus size={17}/><span>Add <span className="inv-add-rest">product</span></span></button></div><div className="seg inv-cats" style={{'--i':['All','Beverage','Food'].indexOf(filter),'--n':3}} role="group" aria-label="Product category">{[['All','All'],['Beverage','Beverages'],['Food','Food']].map(([value,label])=><button key={value} type="button" aria-pressed={filter===value} className={filter===value?'selected':''} onClick={()=>chooseCategory(value)}>{label}</button>)}</div><div className="tool-split"><TypeMenu label="Product type" value={typeOptions.includes(drinkType)?drinkType:'All'} options={typeOptions} onChange={chooseType}/><div className={`seg inv-cats size-pills${CUP_SIZES.includes(sizeFilter)?'':' idle'}`} style={{'--i':Math.max(0,CUP_SIZES.indexOf(sizeFilter)),'--n':CUP_SIZES.length}} role="group" aria-label="Cup size">{CUP_SIZES.map(value=><button key={value} type="button" aria-pressed={sizeFilter===value} className={sizeFilter===value?'selected':''} onClick={()=>setSizeFilter(sizeFilter===value?'All':value)}>{value}</button>)}</div></div>{drinkType==='Amerikano'&&<div className="seg inv-cats inv-serve" style={{'--i':['All','Iced','Hot'].indexOf(serve),'--n':3}} role="group" aria-label="Amerikano temperature">{['All','Iced','Hot'].map(value=><button key={value} type="button" aria-pressed={serve===value} className={serve===value?'selected':''} onClick={()=>setServe(value)}>{value}</button>)}</div>}</div><div className="stock-list" key={`${filter}-${drinkType}-${serve}-${sizeFilter}`}><div className="stock-head"><span/><span>Product</span><span>Subcategory</span><span>Category</span><span>Temp</span><span>Price</span><span>Stock</span><span>Status</span><span/></div>{filteredProducts.map(p=>{const tracked=!!p.track_stock;const qty=Number(p.stock_quantity||0);const low=tracked&&qty>0&&qty<=Number(p.low_stock_threshold||5);const stockText=tracked?(qty<=0?'Out':low?'Low':String(qty)):'—';return <article className="stock-row" key={p.id}><span className="stock-photo">{productPhoto(p)?<img src={productPhoto(p)} alt=""/>:<span className="stock-icon"><Coffee size={16}/></span>}</span><b className="stock-name">{p.name}{p.size_label?<small>{p.size_label}</small>:null}</b><div className="stock-details"><span className="stock-sub">{p.subcategory||'—'}</span><span className="stock-cat">{p.category||'—'}</span><span className="stock-temp">{p.temperature||'—'}</span><b className="stock-price">{money(p.amount)}</b><span className={`stock-qty${low?' low':''}${tracked&&qty<=0?' out':''}`}>{stockText}</span><button type="button" className={`status-pill stock-avail ${p.is_available?'on':'off'}`} onClick={()=>toggleAvailable(p)}>{p.is_available?'Available':'Hidden'}</button></div><div className="stock-actions"><button type="button" className="icon-btn mini" aria-label={`Edit ${p.name}`} onClick={()=>setProductModal({...p,addons:(p.product_addons||[]).map(x=>x.addons?.name).filter(Boolean)})}><Pencil size={15}/></button><button type="button" className="icon-btn mini danger" onClick={()=>setPendingDelete(p)} aria-label={`Delete ${p.name}`}><Trash2 size={15}/></button></div></article>})}{!filteredProducts.length&&<div className="empty-state wide">{products.length?'Nothing matches this search.':'No products yet. Add a drink or waffle to start the menu.'}{products.length&&(search||filter!=='All'||drinkType!=='All')?<button type="button" className="text-btn" onClick={()=>{setSearch('');chooseCategory('All')}}>Clear filters</button>:null}</div>}</div></>}
  {section==='pos'&&<POS products={products} onDone={loadData} notify={notify} userId={session.user.id} menuOpen={mobileNav}/>}
- {section==='analytics'&&<SalesAnalytics orders={orders} expenses={expenses}/>}
+ {section==='analytics'&&<SalesAnalytics orders={orders} expenses={expenses} products={products}/>}
  {section==='expenses'&&<><div className="section-intro"><div><span className="eyebrow">COST CONTROL</span><h2>Expenses</h2><p>Track supplies, rent and day-to-day spending.</p></div><button className="primary-btn" onClick={()=>setExpenseForm(true)}><Plus size={17}/> Add expense</button></div><div className="expense-filters"><div className={`seg expense-periods${expenseDay?' idle':''}`} style={{'--i':Math.max(0,['week','month','year'].indexOf(expenseRange)),'--n':3}} role="group" aria-label="Expense period">{[{id:'week',label:'This week'},{id:'month',label:'This month'},{id:'year',label:'This year'}].map(item=><button key={item.id} type="button" aria-pressed={!expenseDay&&expenseRange===item.id} className={!expenseDay&&expenseRange===item.id?'selected':''} onClick={()=>{setExpenseRange(item.id);setExpenseDay('')}}>{item.label}</button>)}</div><div className="expense-day-row">{expenseDay&&<small>{dateLabel(expenseDay)}</small>}<button type="button" className={`expense-day${expenseDay?' selected':''}`} aria-label={expenseDay?`Showing ${dateLabel(expenseDay)}. Pick another date`:'Pick a date'} onClick={()=>{const input=expenseDayRef.current;if(!input)return;try{if(input.showPicker)input.showPicker();else input.click()}catch{input.click()}}}><CalendarDays size={18}/></button><input ref={expenseDayRef} className="expense-day-input" type="date" value={expenseDay} onChange={e=>setExpenseDay(e.target.value)} aria-label="Expense date"/></div></div><div className="metric-grid expense-metrics"><Metric icon={Wallet} label={expenseWindow.label} value={money(shownExpenseTotal)} tone="orange"/><Metric icon={CalendarDays} label="Today's expenses" value={money(todayExpenses)} tone="blue"/><Metric icon={ClipboardList} label="Expense entries" value={shownExpenses.length} tone="purple"/></div><div className="panel"><div className="panel-head"><div><h3>Expense history</h3><p>{expenseWindow.label}</p></div></div><div className="table-wrap"><table><thead><tr><th>DESCRIPTION</th><th>CATEGORY</th><th>DATE</th><th className="align-right">AMOUNT</th></tr></thead><tbody>{shownExpenses.map(e=><tr key={e.id}><td><b>{e.title}</b><small className="table-sub">{e.notes}</small></td><td>{e.category}</td><td>{dateLabel(e.expense_date)}</td><td className="align-right"><b>{money(e.amount)}</b></td></tr>)}{!shownExpenses.length&&<EmptyRow cols="4" text={expenses.length?'No expenses in this period.':'No expenses recorded'}/>}</tbody></table></div></div></>}
  {section==='settings'&&<SettingsPage profile={profile} session={session} dark={dark} setDark={setDark} notify={notify}/>}
  </div><footer className="admin-footer">© {new Date().getFullYear()} KKŌPĪ.Tea Management Suite <span>Made for better store days.</span></footer></main>
