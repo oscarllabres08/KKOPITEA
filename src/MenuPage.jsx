@@ -52,6 +52,8 @@ export default function MenuPage(){
   const [filters, setFilters] = useState(readFilters);
   const [products, setProducts] = useState([]);
   const [status, setStatus] = useState('loading');
+  const [preview, setPreview] = useState(null);
+  const [closing, setClosing] = useState(false);
   useEffect(()=>{
     let ignore = false;
     loadMenu().then(result=>{
@@ -61,6 +63,44 @@ export default function MenuPage(){
     });
     return ()=>{ignore = true};
   },[]);
+
+  function openPreview(product){
+    setClosing(false);
+    setPreview(product);
+  }
+
+  function closePreview(){
+    if(!preview || closing) return;
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      setPreview(null);
+      setClosing(false);
+      return;
+    }
+    setClosing(true);
+  }
+
+  function finishClose(){
+    setPreview(null);
+    setClosing(false);
+  }
+
+  useEffect(()=>{
+    if(!preview) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = event=>{ if(event.key==='Escape') closePreview(); };
+    window.addEventListener('keydown', onKey);
+    return ()=>{
+      document.body.style.overflow = prev;
+      window.removeEventListener('keydown', onKey);
+    };
+  },[preview, closing]);
+
+  useEffect(()=>{
+    if(!closing) return;
+    const timer = window.setTimeout(finishClose, 460);
+    return ()=>window.clearTimeout(timer);
+  },[closing]);
 
   useEffect(()=>{
     const params = new URLSearchParams();
@@ -173,7 +213,7 @@ export default function MenuPage(){
                   {items.map(product=>{
                     const photo = productPhoto(product);
                     return (
-                      <article className="menu-card" key={product.id}>
+                      <article className="menu-card" key={product.id} role="button" tabIndex={0} onClick={()=>openPreview(product)} onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();openPreview(product)}}}>
                         <div className="menu-photo">
                           {photo?<img alt="" src={photo}/>:<span className="menu-empty">KKŌPĪ</span>}
                           {product.size_label&&<b>{product.size_label}</b>}
@@ -194,6 +234,23 @@ export default function MenuPage(){
         </section>
       </main>
       <footer><div className="wrap footer-inner"><div className="footer-brand">KKŌPĪ<span>.Tea</span></div><div>© {new Date().getFullYear()} KKŌPĪ.Tea. Coffee, Tea &amp; Everything in Between.</div><a href="/">Back to home ↑</a></div></footer>
+      {preview&&(
+        <div className={`menu-preview${closing?' closing':''}`} onMouseDown={event=>{if(event.target===event.currentTarget) closePreview()}}>
+          <article className="menu-preview-card" role="dialog" aria-modal="true" aria-label={preview.name} onAnimationEnd={event=>{if(closing && event.target===event.currentTarget && event.animationName==='preview-shrink') finishClose()}}>
+            <button type="button" className="menu-preview-close" aria-label="Close product" onClick={closePreview}>×</button>
+            <div className="menu-photo">
+              {productPhoto(preview)?<img alt="" src={productPhoto(preview)}/>:<span className="menu-empty">KKŌPĪ</span>}
+              {preview.size_label&&<b>{preview.size_label}</b>}
+              {preview.temperature&&<em className={String(preview.temperature).toLowerCase()}>{preview.temperature}</em>}
+            </div>
+            <div className="menu-preview-copy">
+              <small>{[preview.subcategory, preview.category].filter(Boolean).join(' · ')}</small>
+              <h3>{preview.name}</h3>
+              <strong>{money(preview.amount)}</strong>
+            </div>
+          </article>
+        </div>
+      )}
       <FabStack/>
       <div className="dock-wrap">
         <nav aria-label="Quick navigation" className="bottom-dock">
